@@ -707,7 +707,7 @@ test("the app's approval card lists every kind of a task's approval: logins and 
   const vault = await import('./vault.ts');
   const sms = await import('./smscode.ts');
   const login = sl.requestLogin({ person: 'alice', taskId: 'card-t', taskTitle: 'Card check', reason: 'sign in', site: 'mybank.de', host: 'banking.mybank.de', vaults: ['privat-auf-anfrage'], item: { vault: 'privat-auf-anfrage', id: ids.bank, title: 'Bank' } }).grant;
-  const acc = vault.addAccount('alice', 'google', 'alice@example.com');
+  const acc = vault._addAccount('alice', 'google', 'alice@example.com');
   const prot = vault.request({ person: 'alice', taskId: 'card-t', taskTitle: 'Card check', account: acc, reason: 'read mails' });
   const code = sms.requestSms({ person: 'alice', taskId: 'card-t', taskTitle: 'Card check', reason: 'bank TAN', site: 'mybank.de', host: 'banking.mybank.de' }).req;
   const req = _openRequests('alice').find((r) => r.id === login.id)!;
@@ -715,7 +715,7 @@ test("the app's approval card lists every kind of a task's approval: logins and 
   assert.equal(req.onMac, false, 'no Mac here: only "Open on iPhone"');
   const only = _phoneOnly('alice').filter((r) => r.taskId === 'card-t');
   assert.deepEqual(only.map((r) => [r.kind, r.id]).sort(), [['protected', prot.id], ['sms', code.id]].sort());
-  assert.match(only.find((r) => r.kind === 'protected')!.what, /alice@example\.com \(read only\)/);
+  assert.match(only.find((r) => r.kind === 'protected')!.what, /^google-example \(alice@example\.com\) \(read only\)$/);
   assert.match(only.find((r) => r.kind === 'sms')!.what, /SMS code for mybank\.de/);
   sl.denyLogin('alice', login.id);
   vault.deny('alice', prot.id);

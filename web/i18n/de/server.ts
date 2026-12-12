@@ -134,6 +134,9 @@ export const DE_SERVER: Record<string, string> = {
   'Access to {what} ended on the phone': 'Zugriff auf {what} auf dem Handy beendet',
   'Access to {what} ended': 'Zugriff auf {what} beendet',
   'Access to {what} ended: {name} is no longer on the team': 'Zugriff auf {what} beendet: {name} ist nicht mehr im Team',
+  'Access to {what} ended: set to Never for agents': 'Zugriff auf {what} beendet: auf „Nie für Agenten“ gestellt',
+  'Access to {what} ended: its level changed': 'Zugriff auf {what} beendet: seine Stufe wurde geändert',
+  'Access to {what} ended: signed in again on the server': 'Zugriff auf {what} beendet: auf dem Server neu angemeldet',
   'Request for {what} closed': 'Anfrage für {what} geschlossen',
   'Request for {what} closed with the task': 'Anfrage für {what} mit der Aufgabe geschlossen',
   'Request for {what} closed: the computer is no longer paired': 'Anfrage für {what} geschlossen: der Computer ist nicht mehr gekoppelt',
@@ -336,7 +339,7 @@ export const DE_SERVER: Record<string, string> = {
   'Login for {sites}?': 'Login für {sites}?',
   'SMS code for {site}?': 'SMS-Code für {site}?',
   'Take over {bot}?': '{bot} übernehmen?',
-  '{from} hands this Bot over to you. Open its settings to take it over.': '{from} übergibt dir diesen Bot. Öffne seine Einstellungen, um ihn zu übernehmen.',
+  '{from} hands this Bot over to you. Open its chat to take it over or say no.': '{from} übergibt dir diesen Bot. Öffne seinen Chat, um ihn zu übernehmen oder abzulehnen.',
   '{name} wants to connect': '{name} möchte sich verbinden',
   'Allow it to run your tasks, or refuse it.': 'Erlaube ihm, deine Aufgaben auszuführen, oder lehne ab.',
 

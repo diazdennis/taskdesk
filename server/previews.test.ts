@@ -15,7 +15,7 @@ process.env.TASKDESK_CLAUDE = path.join(dir, 'no-claude');
 
 const store = await import('./store.ts');
 const { taskdeskTools } = await import('./tools.ts');
-const { previewName, previewAgo, previewFailure, restartAsk } = await import('../web/previews.ts');
+const { previewName, previewAgo, previewFailure, restartAsk, previewAddress } = await import('../web/previews.ts');
 
 test('addPreview: newest first, one per address, keeps the old label, at most 8', () => {
   let l = store.addPreview(undefined, 'https://a.example.com/', 'A', 1);
@@ -64,6 +64,10 @@ test('previewName and previewAgo', () => {
   assert.equal(previewName({ url: 'https://x', label: ' Pricing ' }), 'Pricing');
   assert.equal(previewName({ url: 'https://host.tailXXXX.ts.net:5701/ui/', label: '' }), 'host:5701/ui/');
   assert.equal(previewName({ url: 'not a url', label: '' }), 'not a url');
+  assert.equal(previewName({ url: 'http://127.0.0.1:5173/', label: '' }), '127.0.0.1:5173');
+  assert.equal(previewName({ url: 'http://192.168.1.20:3000/app', label: '' }), '192.168.1.20:3000/app');
+  assert.equal(previewName({ url: 'http://[::1]:8080/', label: '' }), '[::1]:8080');
+  assert.equal(previewName({ url: 'http://localhost:3000/', label: '' }), 'localhost:3000');
   const now = 10 * 86_400_000;
   assert.equal(previewAgo(now - 10_000, now), 'now');
   assert.equal(previewAgo(now - 5 * 60_000, now), '5 min');
@@ -73,9 +77,21 @@ test('previewName and previewAgo', () => {
 
 test('previewFailure: a page whose server is gone says so; restartAsk names the page', () => {
   assert.equal(previewFailure('https://host.tailXXXX.ts.net:5774/#/x', 'ERR_CONNECTION_REFUSED'), 'stopped');
+  assert.equal(previewFailure('https://host.tailXXXX.ts.net:5774/#/x', 'HTTP_502'), 'stopped');
+  assert.equal(previewFailure('https://host.tailXXXX.ts.net:5774/#/x', 'HTTP_503'), 'stopped');
+  assert.equal(previewFailure('https://host.tailXXXX.ts.net:5774/#/x', 'HTTP_504'), 'stopped');
   assert.equal(previewFailure('http://localhost:5173/', 'ERR_CONNECTION_REFUSED'), 'local');
   assert.equal(previewFailure('https://host.tailXXXX.ts.net:5774/', 'ERR_NAME_NOT_RESOLVED'), 'other');
   const ask = restartAsk({ url: 'https://host.tailXXXX.ts.net:5774/', label: 'AI models demo' });
   assert.match(ask, /"AI models demo" \(https:\/\/host\.tailXXXX\.ts\.net:5774\/\)/);
   assert.match(ask, /start its server again/);
+});
+
+test('previewAddress: host and port for web pages, empty for task files', () => {
+  assert.equal(previewAddress('https://host.tailXXXX.ts.net:5774/#/models'), 'host.tailxxxx.ts.net:5774');
+  assert.equal(previewAddress('http://localhost:5173/app'), 'localhost:5173');
+  assert.equal(previewAddress('https://example.com/docs'), 'example.com');
+  assert.equal(previewAddress('https://host.tailXXXX.ts.net/preview/abc/index.html'), '');
+  assert.equal(previewAddress('/preview/abc/index.html'), '');
+  assert.equal(previewAddress('not a url'), '');
 });
